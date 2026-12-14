@@ -1,13 +1,14 @@
 import crypto from 'node:crypto';
-import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import multer from 'multer';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-const dataDirectory = path.join(root, 'data');
-const uploadsDirectory = path.join(root, 'uploads');
+const storageDirectory = process.env.STORAGE_DIR || root;
+const dataDirectory = path.join(storageDirectory, 'data');
+const uploadsDirectory = path.join(storageDirectory, 'uploads');
 const projectsFile = path.join(dataDirectory, 'projects.json');
 const sessionLifetime = 8 * 60 * 60 * 1000;
 const allowedCategories = new Set(['mechanical', 'simulation']);
@@ -22,11 +23,31 @@ if (!adminPassword || adminPassword.length < 12) {
 
 await mkdir(dataDirectory, { recursive: true });
 await mkdir(uploadsDirectory, { recursive: true });
+
+const bundledProjectsFile = path.join(root, 'data', 'projects.json');
+const bundledUploadsDirectory = path.join(root, 'uploads');
+
 try {
   await readFile(projectsFile, 'utf8');
 } catch (error) {
   if (error.code !== 'ENOENT') throw error;
-  await writeFile(projectsFile, '[]\n', 'utf8');
+  try {
+    await copyFile(bundledProjectsFile, projectsFile);
+  } catch (copyError) {
+    if (copyError.code !== 'ENOENT') throw copyError;
+    await writeFile(projectsFile, '[]\n', 'utf8');
+  }
+}
+
+try {
+  await readFile(path.join(uploadsDirectory, 'resume.pdf'));
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+  try {
+    await copyFile(path.join(bundledUploadsDirectory, 'resume.pdf'), path.join(uploadsDirectory, 'resume.pdf'));
+  } catch (copyError) {
+    if (copyError.code !== 'ENOENT') throw copyError;
+  }
 }
 
 let projects = JSON.parse(await readFile(projectsFile, 'utf8'));
@@ -99,11 +120,21 @@ app.use((request, response, next) => {
 });
 app.use(express.json({ limit: '32kb' }));
 
+app.get('/api/health', (request, response) => response.json({ ok: true }));
 app.get('/', (request, response) => response.sendFile(path.join(root, 'indexs.html')));
 app.get('/indexs.html', (request, response) => response.sendFile(path.join(root, 'indexs.html')));
 app.get('/admin.html', (request, response) => response.sendFile(path.join(root, 'admin.html')));
 app.use('/images', express.static(path.join(root, 'images'), { index: false, dotfiles: 'deny' }));
-app.get('/uploads/resume.pdf', (request, response) => response.download(path.join(uploadsDirectory, 'resume.pdf'), 'resume.pdf'));
+app.get('/uploads/resume.pdf', async (request, response, next) => {
+  try {
+    const resume = await readFile(path.join(uploadsDirectory, 'resume.pdf'));
+    response.setHeader('Content-Type', 'application/pdf');
+    response.setHeader('Content-Disposition', 'attachment; filename="resume.pdf"');
+    response.send(resume);
+  } catch (error) {
+    next(error);
+  }
+});
 app.use('/uploads', express.static(uploadsDirectory, { index: false, dotfiles: 'deny' }));
 
 app.get('/api/projects', (request, response) => {
@@ -229,5 +260,5 @@ app.use((error, request, response, next) => {
 });
 
 const port = Number(process.env.PORT) || 3000;
-const host = process.env.HOST || '127.0.0.1';
-app.listen(port, host, () => console.log(`Qui Engineering portfolio running at http://localhost:${port}`));
+const host = process.env.HOST || (isProduction ? '0.0.0.0' : '127.0.0.1');
+app.listen(port, host, () => console.log(`Qui Engineering portfolio listening on ${host}:${port}`));
