@@ -1,0 +1,5 @@
+node_modules/
+data/projects.json
+uploads/*
+!uploads/.gitkeep
+!uploads/resume.pdf

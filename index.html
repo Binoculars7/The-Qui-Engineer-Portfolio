@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chibuikem M. Egeonu — Engineering Design & Analysis Portfolio</title>
+
+<!--
+  TEMPORARY / SIMPLE VERSION
+  ============================================================
+  Built directly from your uploaded document. Search "EDIT:" to
+  find the few spots you'll want to fill in later — mainly the
+  "Outcome" line under each project, which was blank in your
+  document. Everything else (titles, descriptions, images) is
+  already pulled from what you gave me.
+  ============================================================
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --paper:#EDEFF2; --paper-alt:#E3E7EC; --ink:#1A2332; --ink-soft:#4A5568;
+    --blue:#2B4C7E; --grid:#C7CDD6; --red:#E8622C; --white:#FAFAF8;
+    --display:'Space Grotesk',sans-serif; --body:'IBM Plex Sans',sans-serif; --mono:'IBM Plex Mono',monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} }
+  body{
+    font-family:var(--body); color:var(--ink); line-height:1.55;
+    background:
+      linear-gradient(var(--grid) 1px, transparent 1px) 0 0/40px 40px,
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0/40px 40px,
+      var(--paper);
+    background-attachment:fixed;
+  }
+  a{color:inherit;}
+  img{max-width:100%; display:block;}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 32px;}
+
+  header.nav{
+    position:sticky; top:0; z-index:100; background:rgba(237,239,242,0.92);
+    backdrop-filter:blur(6px); border-bottom:1px solid var(--grid);
+  }
+  .nav-inner{max-width:1180px; margin:0 auto; padding:16px 32px; display:flex; align-items:center; justify-content:space-between;}
+  .nav-brand{font-family:var(--mono); font-size:12.5px; letter-spacing:0.06em; text-transform:uppercase; display:flex; align-items:center; gap:10px;}
+  .nav-brand .dot{width:8px; height:8px; background:var(--red); border-radius:50%; display:inline-block;}
+  .nav-links{display:flex; gap:26px; font-family:var(--mono); font-size:12px; letter-spacing:0.05em; text-transform:uppercase;}
+  .nav-links a{color:var(--ink-soft); transition:color .2s;}
+  .nav-links a:hover{color:var(--blue);}
+  @media(max-width:700px){ .nav-links{display:none;} }
+
+  .hero{padding:80px 0 64px;}
+  .title-block{
+    font-family:var(--mono); font-size:11px; letter-spacing:0.07em; text-transform:uppercase;
+    color:var(--ink-soft); display:inline-flex; border:1px solid var(--ink); border-radius:2px;
+    margin-bottom:36px; background:var(--white);
+  }
+  .title-block div{padding:8px 16px; border-right:1px solid var(--grid);}
+  .title-block div:last-child{border-right:none;}
+  .title-block b{display:block; color:var(--ink); font-size:12px; margin-top:2px;}
+
+  .hero h1{font-family:var(--display); font-weight:700; font-size:clamp(2.2rem,5vw,3.4rem); letter-spacing:-0.01em; margin-bottom:10px;}
+  .hero .role{font-family:var(--mono); font-size:14px; color:var(--blue); letter-spacing:0.03em; margin-bottom:22px;}
+  .hero p.summary{max-width:66ch; color:var(--ink-soft); font-size:1.05rem; margin-bottom:28px;}
+
+  .btn-row{display:flex; gap:14px; flex-wrap:wrap;}
+  .btn{font-family:var(--mono); font-size:12px; letter-spacing:0.05em; text-transform:uppercase; padding:12px 22px; border-radius:2px; display:inline-flex; align-items:center; gap:8px; transition:transform .18s, box-shadow .18s;}
+  .btn-primary{background:var(--ink); color:var(--white);}
+  .btn-primary:hover{transform:translate(-2px,-2px); box-shadow:4px 4px 0 var(--red);}
+  .btn-outline{border:1px solid var(--ink);}
+  .btn-outline:hover{transform:translate(-2px,-2px); box-shadow:4px 4px 0 var(--blue);}
+
+  .section{padding:70px 0;}
+  .section-alt{background:var(--paper-alt);}
+  .eyebrow{font-family:var(--mono); font-size:11.5px; letter-spacing:0.1em; text-transform:uppercase; color:var(--red); margin-bottom:12px; display:flex; align-items:center; gap:10px;}
+  .eyebrow::before{content:""; width:24px; height:1px; background:var(--red);}
+  .section h2{font-family:var(--display); font-weight:700; font-size:clamp(1.6rem,3vw,2.2rem); margin-bottom:14px;}
+  .section-lede{max-width:64ch; color:var(--ink-soft);}
+
+  /* competencies */
+  .comp-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:1px; margin-top:40px; background:var(--ink); border:1px solid var(--ink); border-radius:2px; overflow:hidden;}
+  @media(max-width:800px){ .comp-grid{grid-template-columns:1fr;} }
+  .comp-col{background:var(--white); padding:24px;}
+  .comp-col h4{font-family:var(--mono); font-size:11px; letter-spacing:0.07em; text-transform:uppercase; color:var(--blue); margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--grid);}
+  .comp-col ul{list-style:none;}
+  .comp-col li{font-size:0.94rem; color:var(--ink-soft); padding:6px 0; display:flex; gap:8px;}
+  .comp-col li::before{content:"—"; color:var(--red);}
+
+  /* project grid */
+  .proj-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:28px; margin-top:44px;}
+  @media(max-width:960px){ .proj-grid{grid-template-columns:repeat(2,1fr);} }
+  @media(max-width:640px){ .proj-grid{grid-template-columns:1fr;} }
+
+  .project-card{background:var(--white); border:1px solid var(--ink); border-radius:2px; overflow:hidden; display:flex; flex-direction:column; transition:transform .2s, box-shadow .2s;}
+  .project-card:hover{transform:translateY(-3px); box-shadow:5px 5px 0 var(--blue);}
+  .thumb{aspect-ratio:4/3; width:100%; overflow:hidden; background:var(--paper-alt);}
+  .thumb img{width:100%; height:100%; object-fit:cover;}
+  .project-body{padding:18px 20px 20px; flex:1; display:flex; flex-direction:column;}
+  .project-tag{font-family:var(--mono); font-size:10.5px; letter-spacing:0.07em; text-transform:uppercase; color:var(--blue); margin-bottom:8px;}
+  .project-card h3{font-family:var(--display); font-weight:600; font-size:1.08rem; margin-bottom:8px; line-height:1.3;}
+  .project-card p{color:var(--ink-soft); font-size:0.9rem; margin-bottom:10px;}
+  .outcome{
+    margin-top:auto; padding-top:10px; border-top:1px dashed var(--grid);
+    font-family:var(--mono); font-size:11px; color:#9AA3AF; font-style:italic;
+  }
+
+  /* contact */
+  .contact-box{margin-top:36px; border:1px solid var(--ink); border-radius:2px; background:var(--white); display:inline-flex; flex-wrap:wrap;}
+  .contact-box div{padding:14px 22px; border-right:1px solid var(--grid); font-family:var(--mono); font-size:13px;}
+  .contact-box div:last-child{border-right:none;}
+  .contact-box span{display:block; font-size:10.5px; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-soft); margin-bottom:3px;}
+
+  footer{padding:28px 0; border-top:1px solid var(--grid); font-family:var(--mono); font-size:11px; color:var(--ink-soft); text-align:center;}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="nav-brand"><span class="dot"></span>C.M. EGEONU — ENGR.</div>
+    <nav class="nav-links">
+      <a href="#competencies">Competencies</a>
+      <a href="#design-projects">Design</a>
+      <a href="#simulation-projects">Simulation</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+
+<section class="hero">
+  <div class="wrap">
+    <div class="title-block">
+      <div>DOCUMENT<b>Portfolio</b></div>
+      <div>DISCIPLINE<b>Mechanical Eng.</b></div>
+      <div>REV<b>2026.07</b></div>
+    </div>
+
+    <h1>Chibuikem M. Egeonu <span style="font-weight:500;">(Engr.)</span></h1>
+    <div class="role">Machine Design &amp; Validation — CAD · FEA · CFD</div>
+    <p class="summary">Expert in Computer-Aided Design (CAD), Finite Element Analysis (FEA), and Computational Fluid Dynamics (CFD). Committed to optimizing mechanical systems through simulation and precise modeling.</p>
+
+    <div class="btn-row">
+      <a href="#design-projects" class="btn btn-primary">View Projects →</a>
+      <a href="mailto:chibykegeson2@gmail.com" class="btn btn-outline">Email Me</a>
+      <a href="http://www.linkedin.com/in/chibuikem-egeonu" class="btn btn-outline">LinkedIn</a>
+    </div>
+  </div>
+</section>
+
+<section id="competencies" class="section section-alt">
+  <div class="wrap">
+    <div class="eyebrow">Core Competencies</div>
+    <h2>Tools &amp; methods.</h2>
+    <div class="comp-grid">
+      <div class="comp-col">
+        <h4>CAD Modeling</h4>
+        <ul>
+          <li>Autodesk Fusion 360</li>
+          <li>Ansys Design Modeler</li>
+          <li>Ansys SpaceClaim</li>
+        </ul>
+      </div>
+      <div class="comp-col">
+        <h4>FEA Simulation</h4>
+        <ul>
+          <li>Ansys Mechanical</li>
+          <li>Ansys Modal</li>
+          <li>Ansys Motion</li>
+        </ul>
+      </div>
+      <div class="comp-col">
+        <h4>CFD Analysis</h4>
+        <ul>
+          <li>Ansys Fluent</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="design-projects" class="section">
+  <div class="wrap">
+    <div class="eyebrow">Product / Machine Design & Modelling Projects</div>
+    <h2>Designed &amp; modeled.</h2>
+    <p class="section-lede">Machine design work — CAD modeling through to mechanism and assembly design.</p>
+
+    <div class="proj-grid">
+
+      <article class="project-card">
+        <div class="thumb"><img src="images/water-bottle.jpg" alt="Water bottle CAD model"></div>
+        <div class="project-body">
+          <span class="project-tag">Product Modeling</span>
+          <h3>Water Bottle</h3>
+          <p>Design of a plastic water/beverage retaining bottle.</p>          
+        </div>
+      </article>
+
+      <article class="project-card">
+        <div class="thumb"><img src="images/piezo-vibrator.jpg" alt="Piezo vibrator device"></div>
+        <div class="project-body">
+          <span class="project-tag">Machine Modeling</span>
+          <h3>Piezo Vibrator</h3>
+          <p>Design of a horizontal vibrating device that utilizes piezo material to generate rapid reciprocating motion.</p>          
+        </div>
+      </article>
+
+      <article class="project-card">
+        <div class="thumb"><img src="images/filament-extruder.jpg" alt="Plastic filament extruder machine"></div>
+        <div class="project-body">
+          <span class="project-tag">Machine Design & Modeling</span>
+          <h3>Plastic Filament Extruder</h3>
+          <p>Design of a machine capable of processing and extruding plastic material wastes into filaments suitable for reuse in 3D printing.</p>
+
+        </div>
+      </article>
+
+      <article class="project-card">
+        <div class="thumb"><img src="images/groundnut-peeler.jpg" alt="Roasted groundnut peeling machine"></div>
+        <div class="project-body">
+          <span class="project-tag">Machine Design & Modeling</span>
+          <h3>Roasted Groundnut Peeling Machine</h3>
+          <p>Design of a machine capable of deskinning roasted groundnut seeds while maintaining minimal nut breakage and high peeling efficiency.</p>
+
+        </div>
+      </article>
+
+      <article class="project-card">
+        <div class="thumb"><img src="images/leather-cutter.jpg" alt="Leather cutting machine"></div>
+        <div class="project-body">
+          <span class="project-tag">Machine Design & Modeling</span>
+          <h3>Leather Cutter</h3>
+          <p>A machine that rapidly and accurately cuts out profiles from leather and other general footwear-making fabrics.</p>
+
+        </div>
+      </article>
+
+      <article class="project-card">
+        <div class="thumb"><img src="images/speaker-project_2.png" alt="Speaker sound system assembly"></div>
+        <div class="project-body">
+          <span class="project-tag">Product Design</span>
+          <h3>Speaker Project</h3>
+          <p>A collection of sound system components and assembly.</p>
+
+        </div>
+      </article>
+
+      <article class="project-card">
+        <div class="thumb"><img src="images/4way-changeover.jpg" alt="4-way change over unit"></div>
+        <div class="project-body">
+          <span class="project-tag">Machine Design</span>
+          <h3>4-Way Change Over</h3>
+          <p>A 4-way change over unit for residential and medium power-capacity accommodations.</p>
+    
+        </div>
+      </article>
+
+      <article class="project-card">
+        <div class="thumb"><img src="images/industrial-changeover.jpg" alt="Industrial change over unit"></div>
+        <div class="project-body">
+          <span class="project-tag">Machine Design</span>
+          <h3>Industrial Change Over</h3>
+          <p>An industrial 4-point, four-phase change over unit for industrial load-bearing requirements.</p>
+    
+        </div>
+      </article>
+
+      <article class="project-card">
+        <div class="thumb"><img src="images/pedal-washing-machine.jpg" alt="Pedal powered washing machine"></div>
+        <div class="project-body">
+          <span class="project-tag">Machine Design</span>
+          <h3>Pedal Powered Washing Machine</h3>
+          <p>A washing machine operated using human power harnessed via pedaling.</p>
+      
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section id="simulation-projects" class="section section-alt">
+  <div class="wrap">
+    <div class="eyebrow">Simulation Projects</div>
+    <h2>Analysis &amp; Validation.</h2>
+    <p class="section-lede">FEA and CFD simulation work — structural, thermal, and fluid-flow analysis.</p>
+
+    <div class="proj-grid">
+
+      <article class="project-card">
+        <div class="thumb"><img src="images/car-cfd.jpg" alt="Sedan car CFD aerodynamics simulation"></div>
+        <div class="project-body">
+          <span class="project-tag">CFD Simulation</span>
+          <h3>Car CFD Project</h3>
+          <p>Reviewing the aerodynamic properties of a regular sedan model car, making geometry changes and evaluating the resulting improvements in coefficient of lift (Cl) and coefficient of drag (Cd).</p>
+        </div>
+      </article>
+
+      <article class="project-card">
+        <div class="thumb"><img src="images/evaporative-cooling.jpg" alt="Evaporative cooling simulation"></div>
+        <div class="project-body">
+          <span class="project-tag">CFD Simulation</span>
+          <h3>Evaporative Cooling Project</h3>
+          <p>Investigating the effects and amount of evaporation on a fluid used for air-conditioning a contained environment.</p>
+        </div>
+      </article>
+
+      <article class="project-card">
+        <div class="thumb"><img src="images/water-oil-separator.jpg" alt="Water-oil separator simulation"></div>
+        <div class="project-body">
+          <span class="project-tag">CFD Simulation</span>
+          <h3>Water–Oil Separator Project</h3>
+          <p>Replicating the effects of corrugated plate interceptors and static flotation devices on the efficiency of an oil-water separating machine.</p>
+        </div>
+      </article>
+
+      <article class="project-card">
+        <div class="thumb"><img src="images/circular-bar-steel.jpg" alt="Circular bar mild carbon steel FEA"></div>
+        <div class="project-body">
+          <span class="project-tag">FEA Simulation</span>
+          <h3>Circular Bar Mild Carbon Steel</h3>
+          <p>Investigating the strength of a simple metallic steel beam.</p>
+        </div>
+      </article>
+
+      <article class="project-card">
+        <div class="thumb"><img src="images/airfoil-project.png" alt="NACA0012 airfoil CFD simulation"></div>
+        <div class="project-body">
+          <span class="project-tag">CFD Simulation</span>
+          <h3>Airfoil Project</h3>
+          <p>Investigating the behaviour of a NACA0012 airfoil at varying angles of attack.</p>
+        </div>
+      </article>
+
+      <article class="project-card">
+        <div class="thumb"><img src="images/bus-project.jpg" alt="Bus aerodynamics and chassis simulation"></div>
+        <div class="project-body">
+          <span class="project-tag">CFD / FEA Simulation</span>
+          <h3>Bus Project</h3>
+          <p>Calculating the lift and drag coefficient of a bus and the load-bearing capacity of the base chassis.</p>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="section">
+  <div class="wrap">
+    <div class="eyebrow">Contact</div>
+    <h2>Get in touch.</h2>
+    <div class="contact-box">
+      <div><span>Email</span><a href="mailto:chibykegeson2@gmail.com">chibykegeson2@gmail.com</a></div>
+      <div><span>LinkedIn</span><a href="http://www.linkedin.com/in/chibuikem-egeonu">linkedin.com/in/chibuikem-egeonu</a></div>
+    </div>
+  </div>
+</section>
+
+<footer>Qui Engineering Solutions. Engineering For Service.</footer>
+
+</body>
+</html>

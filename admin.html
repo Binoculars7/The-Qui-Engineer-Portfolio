@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Project Manager — Qui Engineering</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{--paper:#EDEFF2;--paper-alt:#E3E7EC;--ink:#1A2332;--ink-soft:#4A5568;--blue:#2B4C7E;--grid:#C7CDD6;--red:#E8622C;--white:#FAFAF8;--display:'Space Grotesk',sans-serif;--body:'IBM Plex Sans',sans-serif;--mono:'IBM Plex Mono',monospace}
+    *{box-sizing:border-box}body{margin:0;color:var(--ink);font-family:var(--body);line-height:1.55;background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/40px 40px,var(--paper)}
+    a{color:inherit}.topbar{padding:18px max(24px,calc((100vw - 1080px)/2));background:rgba(237,239,242,.94);border-bottom:1px solid var(--grid);display:flex;justify-content:space-between;align-items:center}.brand{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase}.brand:before{content:"";display:inline-block;width:8px;height:8px;background:var(--red);margin-right:10px;border-radius:50%}.topbar a{font:12px var(--mono);text-decoration:none;color:var(--blue)}main{max-width:1080px;margin:56px auto;padding:0 24px}.eyebrow{font:12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--red)}h1,h2,h3{font-family:var(--display)}h1{font-size:clamp(2rem,5vw,3rem);margin:10px 0 8px}h2{font-size:1.35rem;margin:0 0 22px}.intro{color:var(--ink-soft);margin:0 0 36px}.panel{background:var(--white);border:1px solid var(--ink);padding:28px;margin-bottom:28px}.login-panel{max-width:480px}.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.field{display:flex;flex-direction:column;gap:7px}.field.wide{grid-column:1/-1}label{font:11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft)}input,select,textarea{width:100%;border:1px solid var(--grid);border-radius:2px;background:#fff;color:var(--ink);font:15px var(--body);padding:11px 12px}textarea{min-height:110px;resize:vertical}input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:1px}.hint{font-size:12px;color:var(--ink-soft)}.actions{display:flex;gap:12px;align-items:center;margin-top:22px;flex-wrap:wrap}.button{border:1px solid var(--ink);border-radius:2px;padding:11px 16px;background:var(--ink);color:var(--white);font:12px var(--mono);letter-spacing:.04em;text-transform:uppercase;cursor:pointer}.button.secondary{background:transparent;color:var(--ink)}.button.danger{background:transparent;color:#9c3214;border-color:#9c3214}.button:disabled{opacity:.55;cursor:wait}.notice{min-height:1.5em;margin:14px 0 0;color:var(--red);font-size:14px}.project-list{display:grid;gap:10px}.project-row{display:grid;grid-template-columns:76px 1fr auto;gap:16px;align-items:center;border-top:1px solid var(--grid);padding:14px 0}.project-row img{width:76px;height:58px;object-fit:cover;background:var(--paper-alt)}.project-row h3{margin:0;font-size:1rem}.project-row p{margin:4px 0 0;color:var(--ink-soft);font:11px var(--mono)}.row-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.row-actions .button{padding:8px 10px}.empty{color:var(--ink-soft);padding:20px 0}.hidden{display:none!important}@media(max-width:640px){main{margin:34px auto}.panel{padding:20px}.field-grid{grid-template-columns:1fr}.field.wide{grid-column:auto}.project-row{grid-template-columns:60px 1fr}.project-row img{width:60px;height:54px}.row-actions{grid-column:1/-1;justify-content:flex-start}.topbar{padding:16px 20px}}
+  </style>
+</head>
+<body>
+  <header class="topbar"><div class="brand">Qui Engineering · Project Manager</div><a href="/">View portfolio ↗</a></header>
+  <main>
+    <div class="eyebrow">Portfolio administration</div>
+    <h1>Project library</h1>
+    <p class="intro">Add projects to either portfolio discipline. Published projects appear on the public Projects &amp; Simulations section.</p>
+
+    <section class="panel login-panel" id="loginPanel">
+      <h2>Admin sign-in</h2>
+      <form id="loginForm">
+        <div class="field"><label for="password">Admin password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+        <div class="actions"><button class="button" type="submit">Sign in</button></div>
+        <p class="notice" id="loginNotice" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <div id="manager" class="hidden">
+      <section class="panel">
+        <h2>Upload a project</h2>
+        <form id="projectForm">
+          <div class="field-grid">
+            <div class="field"><label for="category">Section</label><select id="category" name="category" required><option value="mechanical">Product &amp; Mechanical Design</option><option value="simulation">CFD &amp; Structural Simulation</option></select></div>
+            <div class="field"><label for="title">Project title</label><input id="title" name="title" maxlength="120" required></div>
+            <div class="field"><label for="tag">Discipline tag</label><input id="tag" name="tag" placeholder="CFD · Multiphase Flow" maxlength="80" required></div>
+            <div class="field"><label for="date">Year / date</label><input id="date" name="date" placeholder="2026" maxlength="40" required></div>
+            <div class="field"><label for="tool">Software / tool</label><input id="tool" name="tool" placeholder="ANSYS Fluent" maxlength="60" required></div>
+            <div class="field"><label for="type">Project type</label><input id="type" name="type" placeholder="Academic" maxlength="40" required></div>
+            <div class="field"><label for="status">Status</label><input id="status" name="status" placeholder="Complete" maxlength="40" required></div>
+            <div class="field"><label for="link">External project link</label><input id="link" name="link" type="url" placeholder="https://..."></div>
+            <div class="field wide"><label for="description">Summary</label><textarea id="description" name="description" maxlength="1200" required></textarea></div>
+            <div class="field"><label for="image">Project image</label><input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" required><span class="hint">JPG, PNG, or WebP. Maximum 8 MB.</span></div>
+            <div class="field"><label for="imageAlt">Image caption</label><input id="imageAlt" name="imageAlt" maxlength="160" placeholder="Optional; defaults to the project title"></div>
+          </div>
+          <div class="actions"><button class="button" type="submit">Upload project</button><button class="button secondary" id="logoutButton" type="button">Sign out</button></div>
+          <p class="notice" id="formNotice" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2>Manage uploaded projects</h2>
+        <div class="project-list" id="projectList" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+  <script>
+    const loginPanel = document.getElementById('loginPanel');
+    const manager = document.getElementById('manager');
+    const loginForm = document.getElementById('loginForm');
+    const projectForm = document.getElementById('projectForm');
+    const loginNotice = document.getElementById('loginNotice');
+    const formNotice = document.getElementById('formNotice');
+    const projectList = document.getElementById('projectList');
+
+    async function request(url, options = {}) {
+      const response = await fetch(url, { credentials: 'same-origin', ...options });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'Request failed.');
+      return result;
+    }
+
+    function showManager() {
+      loginPanel.classList.add('hidden');
+      manager.classList.remove('hidden');
+      refreshProjects();
+    }
+
+    function showLogin() {
+      manager.classList.add('hidden');
+      loginPanel.classList.remove('hidden');
+    }
+
+    async function refreshProjects() {
+      try {
+        const projects = await request('/api/admin/projects');
+        projectList.replaceChildren();
+        if (!projects.length) {
+          const empty = document.createElement('p');
+          empty.className = 'empty';
+          empty.textContent = 'No projects uploaded yet.';
+          projectList.append(empty);
+          return;
+        }
+        projects.slice().reverse().forEach(project => {
+          const row = document.createElement('article');
+          row.className = 'project-row';
+          const image = document.createElement('img');
+          image.src = project.image;
+          image.alt = '';
+          const details = document.createElement('div');
+          const title = document.createElement('h3');
+          title.textContent = project.title;
+          const caption = document.createElement('p');
+          caption.textContent = `${project.category === 'mechanical' ? 'Product & Mechanical Design' : 'CFD & Structural Simulation'} · ${project.published ? 'Published' : 'Hidden'}`;
+          details.append(title, caption);
+          const actions = document.createElement('div');
+          actions.className = 'row-actions';
+          const visibilityButton = document.createElement('button');
+          visibilityButton.className = 'button secondary';
+          visibilityButton.type = 'button';
+          visibilityButton.textContent = project.published ? 'Hide' : 'Publish';
+          visibilityButton.addEventListener('click', async () => {
+            try {
+              await request(`/api/admin/projects/${encodeURIComponent(project.id)}`, {
+                method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ published: !project.published })
+              });
+              await refreshProjects();
+            } catch (error) { formNotice.textContent = error.message; }
+          });
+          const deleteButton = document.createElement('button');
+          deleteButton.className = 'button danger';
+          deleteButton.type = 'button';
+          deleteButton.textContent = 'Delete';
+          deleteButton.addEventListener('click', async () => {
+            if (!window.confirm(`Delete “${project.title}” and its uploaded image?`)) return;
+            try {
+              await request(`/api/admin/projects/${encodeURIComponent(project.id)}`, { method: 'DELETE' });
+              await refreshProjects();
+            } catch (error) { formNotice.textContent = error.message; }
+          });
+          actions.append(visibilityButton, deleteButton);
+          row.append(image, details, actions);
+          projectList.append(row);
+        });
+      } catch (error) {
+        formNotice.textContent = error.message;
+        showLogin();
+      }
+    }
+
+    loginForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      loginNotice.textContent = '';
+      try {
+        await request('/api/admin/login', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: new FormData(loginForm).get('password') })
+        });
+        loginForm.reset();
+        showManager();
+      } catch (error) { loginNotice.textContent = error.message; }
+    });
+
+    projectForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      formNotice.textContent = '';
+      const submitButton = projectForm.querySelector('[type="submit"]');
+      submitButton.disabled = true;
+      try {
+        await request('/api/admin/projects', { method: 'POST', body: new FormData(projectForm) });
+        projectForm.reset();
+        formNotice.textContent = 'Project uploaded and published.';
+        await refreshProjects();
+      } catch (error) { formNotice.textContent = error.message; }
+      finally { submitButton.disabled = false; }
+    });
+
+    document.getElementById('logoutButton').addEventListener('click', async () => {
+      await request('/api/admin/logout', { method: 'POST' }).catch(() => {});
+      showLogin();
+    });
+
+    request('/api/admin/session').then(session => session.authenticated ? showManager() : showLogin()).catch(() => showLogin());
+  </script>
+</body>
+</html>
