@@ -408,6 +408,26 @@
   .reveal.visible{opacity:1; transform:translateY(0);}
 
   a:focus-visible, button:focus-visible{outline:2px solid var(--blue); outline-offset:2px;}
+
+  #projects .reveal,
+  #projects .reveal.visible{
+    opacity:1 !important;
+    transform:none !important;
+    transition:none !important;
+  }
+
+  @media(max-width:640px){
+    .wrap{padding-left:20px; padding-right:20px;}
+    .section{padding:72px 0;}
+    .projects-grid{grid-template-columns:minmax(0,1fr); gap:20px;}
+    .project-body{padding:20px 20px 0;}
+    .project-card h3{overflow-wrap:anywhere;}
+    .project-card p{overflow-wrap:anywhere;}
+    .titleblock-strip{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .titleblock-strip div:nth-child(2){border-right:none;}
+    .titleblock-strip div:nth-child(-n+2){border-bottom:1px solid var(--grid);}
+    .subsection-head{font-size:1.1rem;}
+  }
 </style>
 </head>
 <body>
@@ -986,8 +1006,16 @@
 
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
-  }, { threshold: 0.15 });
+  }, { threshold: 0.02, rootMargin: '80px 0px' });
   document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  // Projects is especially tall on mobile; keep it visible even if the browser
+  // never reports the full wrapper as a 2% intersection.
+  const projectsReveal = document.querySelector('#projects .reveal');
+  if (projectsReveal) {
+    projectsReveal.classList.add('visible');
+    projectsReveal.style.opacity = '1';
+    projectsReveal.style.transform = 'none';
+  }
 
   const skillObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
