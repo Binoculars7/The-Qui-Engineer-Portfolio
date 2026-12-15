@@ -20,9 +20,15 @@ if (!supabaseUrl || !supabaseServiceRoleKey) {
   console.warn('Supabase environment variables are not configured.');
 }
 
-const supabase = supabaseUrl && supabaseServiceRoleKey
-  ? createClient(supabaseUrl, supabaseServiceRoleKey, { auth: { persistSession: false } })
-  : null;
+let supabase = null;
+if (supabaseUrl && supabaseServiceRoleKey) {
+  try {
+    const normalizedUrl = supabaseUrl.replace(/\/rest\/v1\/?$/, '').replace(/\/$/, '');
+    supabase = createClient(normalizedUrl, supabaseServiceRoleKey, { auth: { persistSession: false } });
+  } catch (error) {
+    console.error('Supabase initialization failed:', error.message);
+  }
+}
 
 function cookieValue(request, name) {
   const pair = request.headers.cookie?.split(';').map(value => value.trim())
@@ -291,4 +297,6 @@ app.use((error, request, response, next) => {
   response.status(error.status || 500).json({ error: error.message || 'The request could not be completed.' });
 });
 
-export default app;
+export default function handler(request, response) {
+  return app(request, response);
+}
