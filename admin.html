@@ -32,6 +32,11 @@
 
     <div id="manager" class="hidden">
       <section class="panel">
+        <h2>Storage status</h2>
+        <p class="notice" id="storageNotice" role="status" aria-live="polite">Checking persistent storage...</p>
+      </section>
+
+      <section class="panel">
         <h2>Upload a project</h2>
         <form id="projectForm">
           <div class="field-grid">
@@ -78,6 +83,18 @@
       loginPanel.classList.add('hidden');
       manager.classList.remove('hidden');
       refreshProjects();
+      refreshStorageStatus();
+    }
+
+    async function refreshStorageStatus() {
+      try {
+        const status = await request('/api/admin/storage');
+        document.getElementById('storageNotice').textContent = status.writeTestPassed
+          ? `Persistent storage ready: ${status.persistentPath}`
+          : 'Persistent storage check failed.';
+      } catch (error) {
+        document.getElementById('storageNotice').textContent = `Storage warning: ${error.message}`;
+      }
     }
 
     function showLogin() {
@@ -156,6 +173,7 @@
         showManager();
       } catch (error) { loginNotice.textContent = error.message; }
     });
+
 
     projectForm.addEventListener('submit', async event => {
       event.preventDefault();

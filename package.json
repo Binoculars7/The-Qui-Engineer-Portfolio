@@ -7,9 +7,11 @@
     "node": ">=18"
   },
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "migrate:supabase": "node migrate-to-supabase.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.87.1",
     "express": "^5.1.0",
     "multer": "^2.0.2"
   }

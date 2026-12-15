@@ -3,3 +3,6 @@ data/projects.json
 uploads/*
 !uploads/.gitkeep
 !uploads/resume.pdf
+.env
+.env.local
+.vercel/

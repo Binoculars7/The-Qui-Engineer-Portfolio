@@ -17,6 +17,10 @@ const loginAttempts = new Map();
 const adminPassword = process.env.ADMIN_PASSWORD;
 const isProduction = process.env.NODE_ENV === 'production';
 
+if (isProduction && !process.env.STORAGE_DIR) {
+  throw new Error('STORAGE_DIR is required in production. Mount a persistent disk and set STORAGE_DIR to its mount path.');
+}
+
 if (!adminPassword || adminPassword.length < 12) {
   throw new Error('Set ADMIN_PASSWORD to a value of at least 12 characters before starting the server.');
 }
@@ -171,6 +175,23 @@ app.post('/api/admin/logout', (request, response) => {
 });
 
 app.get('/api/admin/session', (request, response) => response.json({ authenticated: adminSession(request) }));
+
+app.get('/api/admin/storage', requireAdmin, async (request, response, next) => {
+  try {
+    const testFile = path.join(storageDirectory, '.storage-write-test');
+    await writeFile(testFile, 'ok', 'utf8');
+    await unlink(testFile).catch(() => {});
+    response.json({
+      configured: Boolean(process.env.STORAGE_DIR),
+      persistentPath: storageDirectory,
+      projectsFile,
+      uploadsDirectory,
+      writeTestPassed: true
+    });
+  } catch (error) {
+    next(error);
+  }
+});
 
 app.get('/api/admin/projects', requireAdmin, (request, response) => response.json(projects));
 
