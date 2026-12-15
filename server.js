@@ -16,42 +16,47 @@ const sessions = new Map();
 const loginAttempts = new Map();
 const adminPassword = process.env.ADMIN_PASSWORD;
 const isProduction = process.env.NODE_ENV === 'production';
+const isDirectRun = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
-if (!adminPassword || adminPassword.length < 12) {
+if (isDirectRun && (!adminPassword || adminPassword.length < 12)) {
   throw new Error('Set ADMIN_PASSWORD to a value of at least 12 characters before starting the server.');
 }
 
-await mkdir(dataDirectory, { recursive: true });
-await mkdir(uploadsDirectory, { recursive: true });
-
-const bundledProjectsFile = path.join(root, 'data', 'projects.json');
-const bundledUploadsDirectory = path.join(root, 'uploads');
-
-try {
-  await readFile(projectsFile, 'utf8');
-} catch (error) {
-  if (error.code !== 'ENOENT') throw error;
-  try {
-    await copyFile(bundledProjectsFile, projectsFile);
-  } catch (copyError) {
-    if (copyError.code !== 'ENOENT') throw copyError;
-    await writeFile(projectsFile, '[]\n', 'utf8');
-  }
-}
-
-try {
-  await readFile(path.join(uploadsDirectory, 'resume.pdf'));
-} catch (error) {
-  if (error.code !== 'ENOENT') throw error;
-  try {
-    await copyFile(path.join(bundledUploadsDirectory, 'resume.pdf'), path.join(uploadsDirectory, 'resume.pdf'));
-  } catch (copyError) {
-    if (copyError.code !== 'ENOENT') throw copyError;
-  }
-}
-
-let projects = JSON.parse(await readFile(projectsFile, 'utf8'));
+let projects = [];
 let saveQueue = Promise.resolve();
+
+if (isDirectRun) {
+  await mkdir(dataDirectory, { recursive: true });
+  await mkdir(uploadsDirectory, { recursive: true });
+
+  const bundledProjectsFile = path.join(root, 'data', 'projects.json');
+  const bundledUploadsDirectory = path.join(root, 'uploads');
+
+  try {
+    await readFile(projectsFile, 'utf8');
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    try {
+      await copyFile(bundledProjectsFile, projectsFile);
+    } catch (copyError) {
+      if (copyError.code !== 'ENOENT') throw copyError;
+      await writeFile(projectsFile, '[]\n', 'utf8');
+    }
+  }
+
+  try {
+    await readFile(path.join(uploadsDirectory, 'resume.pdf'));
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    try {
+      await copyFile(path.join(bundledUploadsDirectory, 'resume.pdf'), path.join(uploadsDirectory, 'resume.pdf'));
+    } catch (copyError) {
+      if (copyError.code !== 'ENOENT') throw copyError;
+    }
+  }
+
+  projects = JSON.parse(await readFile(projectsFile, 'utf8'));
+}
 
 function saveProjects() {
   const contents = `${JSON.stringify(projects, null, 2)}\n`;
@@ -278,7 +283,6 @@ app.use((error, request, response, next) => {
 
 const port = Number(process.env.PORT) || 3000;
 const host = process.env.HOST || (isProduction ? '0.0.0.0' : '127.0.0.1');
-const isDirectRun = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
 if (isDirectRun) {
   app.listen(port, host, () => console.log(`Qui Engineering portfolio listening on ${host}:${port}`));
