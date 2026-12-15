@@ -17,10 +17,6 @@ const loginAttempts = new Map();
 const adminPassword = process.env.ADMIN_PASSWORD;
 const isProduction = process.env.NODE_ENV === 'production';
 
-if (isProduction && !process.env.STORAGE_DIR) {
-  throw new Error('STORAGE_DIR is required in production. Mount a persistent disk and set STORAGE_DIR to its mount path.');
-}
-
 if (!adminPassword || adminPassword.length < 12) {
   throw new Error('Set ADMIN_PASSWORD to a value of at least 12 characters before starting the server.');
 }
@@ -282,4 +278,10 @@ app.use((error, request, response, next) => {
 
 const port = Number(process.env.PORT) || 3000;
 const host = process.env.HOST || (isProduction ? '0.0.0.0' : '127.0.0.1');
-app.listen(port, host, () => console.log(`Qui Engineering portfolio listening on ${host}:${port}`));
+const isDirectRun = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isDirectRun) {
+  app.listen(port, host, () => console.log(`Qui Engineering portfolio listening on ${host}:${port}`));
+}
+
+export default app;
