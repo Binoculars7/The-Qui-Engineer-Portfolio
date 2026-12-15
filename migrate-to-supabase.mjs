@@ -2,12 +2,36 @@ import path from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = process.env.SUPABASE_URL;
+async function loadLocalEnvironment() {
+  for (const filename of ['.env.local', '.env']) {
+    try {
+      const contents = await readFile(path.join(process.cwd(), filename), 'utf8');
+      for (const line of contents.split(/\r?\n/)) {
+        const match = line.match(/^\s*([A-Z][A-Z0-9_]*)\s*=\s*(.*?)\s*$/);
+        if (!match || process.env[match[1]] !== undefined) continue;
+        const value = match[2].replace(/^['"]|['"]$/g, '');
+        process.env[match[1]] = value;
+      }
+      break;
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+    }
+  }
+}
+
+await loadLocalEnvironment();
+
+const supabaseUrl = (process.env.SUPABASE_URL || '')
+  .replace(/\/rest\/v1\/?$/, '')
+  .replace(/\/$/, '');
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const bucketName = process.env.SUPABASE_PROJECT_BUCKET || 'project-images';
 
-if (!supabaseUrl || !serviceRoleKey) {
-  throw new Error('Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY before running migration.');
+if (!supabaseUrl || supabaseUrl.includes('your-project')) {
+  throw new Error('Set SUPABASE_URL to https://YOUR_PROJECT_REF.supabase.co before running migration.');
+}
+if (!serviceRoleKey || serviceRoleKey.includes('replace-with')) {
+  throw new Error('Set SUPABASE_SERVICE_ROLE_KEY to the Supabase service-role key before running migration.');
 }
 
 const supabase = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
