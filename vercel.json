@@ -1,8 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "other",
-  "cleanUrls": true,
-  "rewrites": [
-    { "source": "/", "destination": "/indexs.html" }
-  ]
+  "cleanUrls": true
 }
