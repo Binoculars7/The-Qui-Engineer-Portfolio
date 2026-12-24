@@ -91,7 +91,11 @@ app.use((request, response, next) => {
   next();
 });
 
-app.get('/api/health', (request, response) => response.json({ ok: true, supabaseConfigured: Boolean(supabase) }));
+app.get('/api/health', (request, response) => response.json({
+  ok: true,
+  supabaseConfigured: Boolean(supabase),
+  adminPasswordConfigured: Boolean(adminPassword)
+}));
 
 app.get('/api/projects', requireSupabase, async (request, response, next) => {
   try {
@@ -123,6 +127,10 @@ app.get('/api/projects', requireSupabase, async (request, response, next) => {
 });
 
 app.post('/api/admin/login', (request, response) => {
+  if (!adminPassword) {
+    return response.status(503).json({ error: 'ADMIN_PASSWORD is not configured on the server.' });
+  }
+
   const password = typeof request.body?.password === 'string' ? request.body.password : '';
   if (!passwordMatches(password)) return response.status(401).json({ error: 'Password is incorrect.' });
 
