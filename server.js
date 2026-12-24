@@ -249,13 +249,56 @@ app.post('/api/admin/projects', requireAdmin, imageUpload.single('image'), async
   }
 });
 
-app.patch('/api/admin/projects/:id', requireAdmin, async (request, response, next) => {
+app.patch('/api/admin/projects/:id', requireAdmin, imageUpload.single('image'), async (request, response, next) => {
   try {
     const project = projects.find(item => item.id === request.params.id);
     if (!project) return response.status(404).json({ error: 'Project not found.' });
-    if (typeof request.body?.published !== 'boolean') return response.status(400).json({ error: 'Published must be true or false.' });
-    project.published = request.body.published;
-    await saveProjects();
+
+    if (typeof request.body?.published === 'boolean' && Object.keys(request.body).length === 1) {
+      project.published = request.body.published;
+      await saveProjects();
+      return response.json(project);
+    }
+
+    const fields = ['title', 'tag', 'description', 'date', 'tool', 'type', 'status'];
+    const values = Object.fromEntries(fields.map(field => [field, String(request.body[field] || '').trim()]));
+    const category = String(request.body.category || '').trim();
+    const link = String(request.body.link || '').trim();
+
+    if (fields.some(field => !values[field]) || !category) {
+      return response.status(400).json({ error: 'Complete all required project fields.' });
+    }
+    if (!allowedCategories.has(category)) {
+      return response.status(400).json({ error: 'Choose one of the listed project categories.' });
+    }
+
+    let previousImage = '';
+    if (request.file) {
+      const extension = imageType(request.file.buffer);
+      if (!extension) return response.status(400).json({ error: 'The selected file is not a supported image.' });
+      previousImage = project.image;
+      const filename = `${crypto.randomUUID()}.${extension}`;
+      await writeFile(path.join(uploadsDirectory, filename), request.file.buffer, { flag: 'wx' });
+      project.image = `/uploads/${filename}`;
+    }
+
+    Object.assign(project, values, {
+      category,
+      link,
+      imageAlt: String(request.body.imageAlt || '').trim().slice(0, 160)
+    });
+
+    try {
+      await saveProjects();
+    } catch (error) {
+      if (previousImage) {
+        await unlink(path.join(uploadsDirectory, path.basename(project.image))).catch(() => {});
+        project.image = previousImage;
+      }
+      throw error;
+    }
+
+    if (previousImage) await unlink(path.join(uploadsDirectory, path.basename(previousImage))).catch(() => {});
     response.json(project);
   } catch (error) {
     next(error);

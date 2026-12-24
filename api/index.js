@@ -259,16 +259,83 @@ app.post('/api/admin/projects', requireAdmin, requireSupabase, imageUpload.singl
   }
 });
 
-app.patch('/api/admin/projects/:id', requireAdmin, requireSupabase, async (request, response, next) => {
+app.patch('/api/admin/projects/:id', requireAdmin, requireSupabase, imageUpload.single('image'), async (request, response, next) => {
   try {
-    if (typeof request.body?.published !== 'boolean') return response.status(400).json({ error: 'Published must be true or false.' });
+    if (typeof request.body?.published === 'boolean' && Object.keys(request.body).length === 1) {
+      const { data, error } = await supabase
+        .from('projects')
+        .update({ published: request.body.published })
+        .eq('id', request.params.id)
+        .select()
+        .single();
+      if (error) throw error;
+      return response.json(data);
+    }
+
+    const fields = ['title', 'tag', 'description', 'date', 'tool', 'type', 'status'];
+    const values = Object.fromEntries(fields.map(field => [field, String(request.body[field] || '').trim()]));
+    const category = String(request.body.category || '').trim();
+    const link = String(request.body.link || '').trim();
+    const imageAlt = String(request.body.imageAlt || '').trim();
+
+    if (fields.some(field => !values[field]) || !category) {
+      return response.status(400).json({ error: 'Complete all required project fields.' });
+    }
+    if (!['mechanical', 'simulation'].includes(category)) {
+      return response.status(400).json({ error: 'Choose a valid project category.' });
+    }
+    if (link) {
+      try {
+        if (!['http:', 'https:'].includes(new URL(link).protocol)) throw new Error();
+      } catch {
+        return response.status(400).json({ error: 'Project link must be a valid HTTP or HTTPS URL.' });
+      }
+    }
+
+    const { data: existing, error: readError } = await supabase
+      .from('projects')
+      .select('image')
+      .eq('id', request.params.id)
+      .single();
+    if (readError) throw readError;
+
+    const update = {
+      ...values,
+      category,
+      image_alt: imageAlt,
+      link
+    };
+    let newObjectName = '';
+
+    if (request.file) {
+      const extension = imageType(request.file.buffer);
+      if (!extension) return response.status(400).json({ error: 'The selected file is not a supported image.' });
+      newObjectName = `${crypto.randomUUID()}.${extension}`;
+      const { error: uploadError } = await supabase.storage.from(bucketName).upload(newObjectName, request.file.buffer, {
+        contentType: request.file.mimetype,
+        upsert: false
+      });
+      if (uploadError) throw uploadError;
+      const { data: publicUrlData } = supabase.storage.from(bucketName).getPublicUrl(newObjectName);
+      update.image = publicUrlData.publicUrl;
+    }
+
     const { data, error } = await supabase
       .from('projects')
-      .update({ published: request.body.published })
+      .update(update)
       .eq('id', request.params.id)
       .select()
       .single();
-    if (error) throw error;
+    if (error) {
+      if (newObjectName) await supabase.storage.from(bucketName).remove([newObjectName]);
+      throw error;
+    }
+
+    if (newObjectName && existing?.image) {
+      const oldObjectName = decodeURIComponent(existing.image.split(`/object/public/${bucketName}/`).pop()).split('?')[0];
+      if (oldObjectName) await supabase.storage.from(bucketName).remove([oldObjectName]);
+    }
+
     response.json(data);
   } catch (error) {
     next(error);

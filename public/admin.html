@@ -32,11 +32,6 @@
 
     <div id="manager" class="hidden">
       <section class="panel">
-        <h2>Storage status</h2>
-        <p class="notice" id="storageNotice" role="status" aria-live="polite">Checking persistent storage...</p>
-      </section>
-
-      <section class="panel">
         <h2>Upload a project</h2>
         <form id="projectForm">
           <div class="field-grid">
@@ -71,6 +66,7 @@
     const loginNotice = document.getElementById('loginNotice');
     const formNotice = document.getElementById('formNotice');
     const projectList = document.getElementById('projectList');
+    let editingProjectId = null;
 
     async function request(url, options = {}) {
       const response = await fetch(url, { credentials: 'same-origin', ...options });
@@ -86,18 +82,6 @@
       loginPanel.classList.add('hidden');
       manager.classList.remove('hidden');
       refreshProjects();
-      refreshStorageStatus();
-    }
-
-    async function refreshStorageStatus() {
-      try {
-        const status = await request('/api/admin/storage');
-        document.getElementById('storageNotice').textContent = status.writeTestPassed
-          ? `Persistent storage ready: ${status.persistentPath}`
-          : 'Persistent storage check failed.';
-      } catch (error) {
-        document.getElementById('storageNotice').textContent = `Storage warning: ${error.message}`;
-      }
     }
 
     function showLogin() {
@@ -154,7 +138,28 @@
               await refreshProjects();
             } catch (error) { formNotice.textContent = error.message; }
           });
-          actions.append(visibilityButton, deleteButton);
+          const editButton = document.createElement('button');
+          editButton.className = 'button secondary';
+          editButton.type = 'button';
+          editButton.textContent = 'Edit';
+          editButton.addEventListener('click', () => {
+            editingProjectId = project.id;
+            document.getElementById('category').value = project.category;
+            document.getElementById('title').value = project.title;
+            document.getElementById('tag').value = project.tag;
+            document.getElementById('date').value = project.date;
+            document.getElementById('tool').value = project.tool;
+            document.getElementById('type').value = project.type;
+            document.getElementById('status').value = project.status;
+            document.getElementById('link').value = project.link || '';
+            document.getElementById('description').value = project.description;
+            document.getElementById('imageAlt').value = project.imageAlt || '';
+            document.getElementById('image').required = false;
+            projectForm.querySelector('[type="submit"]').textContent = 'Save changes';
+            formNotice.textContent = `Editing “${project.title}”.`;
+            projectForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          actions.append(visibilityButton, editButton, deleteButton);
           row.append(image, details, actions);
           projectList.append(row);
         });
@@ -184,9 +189,17 @@
       const submitButton = projectForm.querySelector('[type="submit"]');
       submitButton.disabled = true;
       try {
-        await request('/api/admin/projects', { method: 'POST', body: new FormData(projectForm) });
+        if (editingProjectId) {
+          await request(`/api/admin/projects/${encodeURIComponent(editingProjectId)}`, { method: 'PATCH', body: new FormData(projectForm) });
+          formNotice.textContent = 'Project changes saved.';
+          editingProjectId = null;
+        } else {
+          await request('/api/admin/projects', { method: 'POST', body: new FormData(projectForm) });
+          formNotice.textContent = 'Project uploaded and published.';
+        }
         projectForm.reset();
-        formNotice.textContent = 'Project uploaded and published.';
+        document.getElementById('image').required = true;
+        submitButton.textContent = 'Upload project';
         await refreshProjects();
       } catch (error) { formNotice.textContent = error.message; }
       finally { submitButton.disabled = false; }
